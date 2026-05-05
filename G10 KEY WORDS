@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drag & Drop Matching</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#f4f6f8;
+  padding:20px;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+}
+
+h1{
+  text-align:center;
+  color:#1a6b3a;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.column{
+  width:45%;
+}
+
+.card{
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
+  cursor:grab;
+  border:2px solid #ddd;
+}
+
+.word{
+  background:#e8f5e9;
+  font-weight:bold;
+}
+
+.dropzone{
+  background:#fff3e0;
+  min-height:60px;
+  border:2px dashed #bbb;
+  padding:10px;
+}
+
+.correct{
+  background:#d4edda !important;
+}
+
+.wrong{
+  background:#f8d7da !important;
+}
+
+button{
+  margin-top:20px;
+  padding:10px;
+  background:#1a6b3a;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Drag & Drop Matching</h1>
+<p><b>Drag the word to the correct meaning</b></p>
+
+<div class="row">
+
+<div class="column" id="words">
+  <div class="card word" draggable="true" data-id="1">Organisational Structure</div>
+  <div class="card word" draggable="true" data-id="2">Organisational Chart</div>
+  <div class="card word" draggable="true" data-id="3">Hierarchy</div>
+  <div class="card word" draggable="true" data-id="4">Tall Structure</div>
+  <div class="card word" draggable="true" data-id="5">Flat Structure</div>
+</div>
+
+<div class="column">
+  <div class="card dropzone" data-match="3">System of ranking people from highest to lowest</div>
+  <div class="card dropzone" data-match="5">Few levels of management</div>
+  <div class="card dropzone" data-match="1">Way to arrange people and work in a business</div>
+  <div class="card dropzone" data-match="2">Visual display of how people and work are grouped</div>
+  <div class="card dropzone" data-match="4">Many levels of management</div>
+</div>
+
+</div>
+
+<button onclick="checkAnswers()">Check Answers</button>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+
+let dragged = null;
+
+document.querySelectorAll('.word').forEach(card=>{
+  card.addEventListener('dragstart', e=>{
+    dragged = card;
+  });
+});
+
+document.querySelectorAll('.dropzone').forEach(zone=>{
+  zone.addEventListener('dragover', e=>{
+    e.preventDefault();
+  });
+
+  zone.addEventListener('drop', e=>{
+    e.preventDefault();
+    if(zone.children.length === 0){
+      zone.appendChild(dragged);
+    }
+  });
+});
+
+function checkAnswers(){
+  let correct = 0;
+
+  document.querySelectorAll('.dropzone').forEach(zone=>{
+    let correctId = zone.dataset.match;
+    let placed = zone.querySelector('.word');
+
+    zone.classList.remove('correct','wrong');
+
+    if(placed){
+      if(placed.dataset.id === correctId){
+        zone.classList.add('correct');
+        correct++;
+      }else{
+        zone.classList.add('wrong');
+      }
+    }else{
+      zone.classList.add('wrong');
+    }
+  });
+
+  document.getElementById('result').innerHTML =
+    "Score: " + correct + " / 5";
+}
+
+</script>
+
+</body>
+</html>
